@@ -36,7 +36,7 @@ namespace DatabaseQueryWorkbench
             public static readonly Color ButtonBackground = Color.FromArgb(31, 118, 189);
             public static readonly Color ButtonForeground = Color.White;
             public static readonly Color ButtonHover = Color.FromArgb(45, 66, 91);
-            public static readonly Color DataGridBackground = Color.FromArgb(45, 66, 91);
+            public static readonly Color DataGridBackground = Color.White;
             public static readonly Color DataGridHeaderBackground = Color.FromArgb(223, 232, 240);
             public static readonly Color DataGridHeaderForeground = Color.Black;
             public static readonly Color DataGridCellBackground = Color.White;
@@ -151,11 +151,11 @@ namespace DatabaseQueryWorkbench
                     rtb.BackColor = ExecutionLogBackground;
                     rtb.ForeColor = ExecutionLogForeground;
                 }
-                else if (control is RichTextBox rtb2)
+                else if (control is RichTextBox regularRichTextBox)
                 {
                     // Regular rich text boxes (query editor)
-                    rtb2.BackColor = RichTextBoxBackground;
-                    rtb2.ForeColor = RichTextBoxForeground;
+                    regularRichTextBox.BackColor = RichTextBoxBackground;
+                    regularRichTextBox.ForeColor = RichTextBoxForeground;
                 }
                 else if (control is PictureBox pictureBox)
                 {
