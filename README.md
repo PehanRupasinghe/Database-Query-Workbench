@@ -6,9 +6,10 @@ Perfect for quick cross-database queries (SQL Server, IBM i / AS400, DB2, etc.) 
 ![screenshot](docs/images/screenshot-1.png)
 
 ## ✨ Features
+- **Light & Dark Mode**: Toggle between light and dark themes to reduce eye strain and match your preference
 - ODBC connection string + **configurable timeout**
 - **Execute (F5)** and **Cancel**
-- **Colored** timestamped execution log
+- **Colored** timestamped execution log (theme-aware colors)
 - Result grid:
   - Handles `SELECT` and **non-query** (rows affected)
   - Safe **BLOB** handling: show image preview if valid; else show byte size
@@ -31,3 +32,23 @@ cd DatabaseQueryWorkbench/src/DatabaseQueryWorkbench
 dotnet restore
 dotnet build -c Release
 dotnet run -c Release
+```
+
+## 🎨 Theme Customization
+The application supports both **Light** and **Dark** modes to reduce eye strain and match your system preferences.
+
+### Switching Themes
+1. Launch the application
+2. Click the **"Switch to Dark Mode"** or **"Switch to Light Mode"** button on the main window
+3. All open query windows will automatically update to the new theme
+
+### Theme Details
+- **Light Mode**: Default bright theme with a white background, ideal for well-lit environments
+- **Dark Mode**: Dark theme with muted colors, designed to reduce eye strain in low-light conditions
+
+Both themes feature:
+- Carefully selected colors for optimal readability
+- Theme-aware syntax highlighting in the execution log (INFO, WARN, ERROR, DEBUG messages)
+- Consistent styling across all UI elements (query editor, result grid, buttons, and controls)
+
+The theme preference applies immediately to all open windows and persists for the current session.
