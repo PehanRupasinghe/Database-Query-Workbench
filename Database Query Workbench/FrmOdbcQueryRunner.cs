@@ -16,6 +16,9 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
         {
             InitializeComponent();
 
+            // Subscribe to theme changes
+            ThemeManager.OnThemeChanged += (s, e) => ThemeManager.ApplyTheme(this);
+
             // Optional hotkeys
             KeyPreview = true;
             KeyDown += (s, e) =>
@@ -35,6 +38,9 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             // Sample query (remove if not needed)
             if (string.IsNullOrWhiteSpace(richTextODBCSQLQuery.Text))
                 richTextODBCSQLQuery.Text = "SELECT 1 AS One;";
+
+            // Apply current theme
+            ThemeManager.ApplyTheme(this);
         }
 
         private async void btnV1Execute_Click(object sender, EventArgs e)
@@ -172,22 +178,7 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
                 return;
             }
 
-            Color color = Color.White;
-            switch (level.ToUpperInvariant())
-            {
-                case "INFO":
-                    color = Color.LightGreen;
-                    break;
-                case "WARN":
-                    color = Color.Yellow;
-                    break;
-                case "ERROR":
-                    color = Color.OrangeRed;
-                    break;
-                case "DEBUG":
-                    color = Color.LightBlue;
-                    break;
-            }
+            Color color = ThemeManager.GetLogColor(level);
 
             string line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{level}] {message}{Environment.NewLine}";
 
