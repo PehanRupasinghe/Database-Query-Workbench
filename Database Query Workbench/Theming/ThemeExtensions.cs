@@ -12,6 +12,9 @@ namespace DatabaseQueryWorkbench.Theming
         /// Applies the specified theme to a control and all its children recursively.
         /// </summary>
         /// <param name="control">The control to theme.</param>
+        /// <summary>
+        /// Applies the specified theme to the given control and all of its child controls recursively.
+        /// </summary>
         /// <param name="theme">The theme to apply.</param>
         public static void ApplyTheme(this Control control, ITheme theme)
         {
@@ -28,6 +31,11 @@ namespace DatabaseQueryWorkbench.Theming
             }
         }
 
+        /// <summary>
+        /// Applies theme colors and control-specific styling to a single Windows Forms control instance.
+        /// </summary>
+        /// <param name="control">The control to style; its BackColor, ForeColor and any type-specific visual properties are modified in place.</param>
+        /// <param name="theme">The theme supplying colors and styling values to apply to the control.</param>
         private static void ApplyThemeToControl(Control control, ITheme theme)
         {
             // Default colors for most controls
@@ -103,7 +111,11 @@ namespace DatabaseQueryWorkbench.Theming
         /// Applies the specified theme to a DataGridView control.
         /// </summary>
         /// <param name="dataGridView">The DataGridView to theme.</param>
-        /// <param name="theme">The theme to apply.</param>
+        /// <summary>
+        /// Apply theme colors and styles to a DataGridView, including background, grid lines, cell styles, alternating rows, column/row headers, and selection colors.
+        /// </summary>
+        /// <param name="dataGridView">The DataGridView to apply the theme to.</param>
+        /// <param name="theme">Theme providing colors for grid background, grid lines, headers, text, and selection states.</param>
         public static void ApplyDataGridViewTheme(this DataGridView dataGridView, ITheme theme)
         {
             if (dataGridView == null || theme == null)
@@ -145,6 +157,10 @@ namespace DatabaseQueryWorkbench.Theming
         /// Applies the specified theme to a MenuStrip control.
         /// </summary>
         /// <param name="menuStrip">The MenuStrip to theme.</param>
+        /// <summary>
+        /// Applies the given theme to the MenuStrip and all of its items, recursively styling dropdown items.
+        /// </summary>
+        /// <param name="menuStrip">The MenuStrip to style; no action is taken if null.</param>
         /// <param name="theme">The theme to apply.</param>
         public static void ApplyMenuStripTheme(this MenuStrip menuStrip, ITheme theme)
         {
@@ -161,6 +177,11 @@ namespace DatabaseQueryWorkbench.Theming
             }
         }
 
+        /// <summary>
+        /// Applies theme colors to a ToolStripItem and, if it is a menu item with a dropdown, to its dropdown and all descendant items.
+        /// </summary>
+        /// <param name="item">The menu item to style.</param>
+        /// <param name="theme">The theme providing colors for background and foreground.</param>
         private static void ApplyMenuItemTheme(ToolStripItem item, ITheme theme)
         {
             item.BackColor = theme.FormBackground;
@@ -179,7 +200,11 @@ namespace DatabaseQueryWorkbench.Theming
             }
         }
 
-        // Helper to enable double buffering via reflection
+        /// <summary>
+        /// Enables or disables double buffering on the specified DataGridView.
+        /// </summary>
+        /// <param name="dgv">The DataGridView to modify.</param>
+        /// <param name="setting">`true` to enable double buffering, `false` to disable it.</param>
         private static void DoubleBuffered(this DataGridView dgv, bool setting)
         {
             var dgvType = dgv.GetType();

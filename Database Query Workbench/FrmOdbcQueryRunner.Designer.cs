@@ -1,4 +1,3 @@
-﻿
 namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
 {
     partial class FrmOdbcQueryRunner
@@ -11,7 +10,10 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <summary>
+        /// Releases unmanaged resources and, when <paramref name="disposing"/> is true, unsubscribes the theme change handler, cancels and disposes any ongoing operation token, and disposes contained managed components.
+        /// </summary>
+        /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged resources.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)

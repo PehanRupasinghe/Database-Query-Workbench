@@ -1,4 +1,4 @@
-﻿using DatabaseQueryWorkbench.Theming;
+using DatabaseQueryWorkbench.Theming;
 
 namespace DatabaseQueryWorkbench
 {
@@ -12,7 +12,13 @@ namespace DatabaseQueryWorkbench
         /// <summary>
         ///  Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <summary>
+        /// Releases resources used by the form and unsubscribes from theme change notifications.
+        /// </summary>
+        /// <param name="disposing">true to release managed resources and perform cleanup; false to release only unmanaged resources.</param>
+        /// <remarks>
+        /// When <paramref name="disposing"/> is true, this method unsubscribes the form from ThemeManager.ThemeChanged and disposes designer-managed components.
+        /// </remarks>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -33,6 +39,8 @@ namespace DatabaseQueryWorkbench
         /// <summary>
         ///  Required method for Designer support - do not modify
         ///  the contents of this method with the code editor.
+        /// <summary>
+        /// Initializes and configures the FrmMain user interface: creates and arranges controls (button and menu strip), sets form properties (size, icon, border style, main menu), and wires control event handlers.
         /// </summary>
         private void InitializeComponent()
         {

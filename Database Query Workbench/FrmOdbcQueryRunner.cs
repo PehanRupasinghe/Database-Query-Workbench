@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.Odbc;
 using System.Diagnostics;
@@ -13,6 +13,12 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
     {
         private CancellationTokenSource? _cts;
 
+        /// <summary>
+        /// Initializes the form's UI components, subscribes to theme change notifications, and enables keyboard shortcuts.
+        /// </summary>
+        /// <remarks>
+        /// Wires F5 to trigger the Execute action and Ctrl+L to clear the execution log. Subscribes to theme change events so the form updates when the application theme changes.
+        /// </remarks>
         public FrmOdbcQueryRunner()
         {
             InitializeComponent();
@@ -29,6 +35,11 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             };
         }
 
+        /// <summary>
+        /// Initializes the form's UI state when it loads: hides loading indicators, sets a default SQL sample if the query box is empty, and applies the current theme.
+        /// </summary>
+        /// <param name="sender">The source of the load event.</param>
+        /// <param name="e">Event arguments for the load event.</param>
         private void FrmOdbcQueryRunner_Load(object sender, EventArgs e)
         {
             // Hide loaders initially
@@ -44,12 +55,23 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             this.ApplyTheme(ThemeManager.CurrentTheme);
         }
 
+        /// <summary>
+        /// Apply the provided theme to this form when the application's theme changes.
+        /// </summary>
+        /// <param name="e">Event args containing the new theme to apply to the form.</param>
         private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
         {
             // Update theme when it changes
             this.ApplyTheme(e.NewTheme);
         }
 
+        /// <summary>
+        /// Executes the SQL text from the query editor against the ODBC connection string, binds any result set to the grid, and logs progress and errors.
+        /// </summary>
+        /// <remarks>
+        /// Validates the connection string and query, applies a configurable command timeout, and updates UI state (buttons and loading indicators) during execution.
+        /// Prefers a data reader to load a result set; if no result set is produced, falls back to executing the command as a non-query and logs affected rows. Honors cancellation via an internal CancellationTokenSource, handles operation cancellation and exceptions, and restores UI state when finished.
+        /// </remarks>
         private async void btnV1Execute_Click(object sender, EventArgs e)
         {
             // === Read inputs from your textboxes ===
@@ -177,6 +199,16 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
                    msg.Contains("result set not generated");
         }
 
+        /// <summary>
+        /// Appends a timestamped, color-coded log entry to the execution log textbox in a thread-safe manner.
+        /// </summary>
+        /// <param name="level">Log level label (e.g. "INFO", "WARN", "ERROR", "DEBUG"); selects the entry color.</param>
+        /// <param name="message">The message text to append.</param>
+        /// <remarks>
+        /// The entry is prefixed with a timestamp in "yyyy-MM-dd HH:mm:ss.fff" format and ends with a newline.
+        /// If called from a non-UI thread, the method re-invokes itself on the UI thread before updating the control.
+        /// Color mapping: INFO=LightGreen, WARN=Yellow, ERROR=OrangeRed, DEBUG=LightBlue; default is White.
+        /// </remarks>
         private void AppendLog(string level, string message)
         {
             if (txtExecutionLog.InvokeRequired)
@@ -219,6 +251,10 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
         // --- Add to your form class ---
         private bool _gridEventsWired;
 
+        /// <summary>
+        /// Populate the record grid with the given DataTable and configure columns, rendering, and interaction for binary/image data.
+        /// </summary>
+        /// <param name="dt">The DataTable whose columns and rows will be bound to the grid; byte[] columns are treated as binary blobs and rendered as image thumbnails when possible.</param>
         private void BindResult(DataTable dt)
         {
             dgvV1P2RecordList.AutoGenerateColumns = false;
@@ -316,7 +352,11 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             }
         }
 
-        // ---- Helpers: image sniff & safe decode ----
+        /// <summary>
+        /// Detects whether a byte array likely represents an image file by checking common file signature headers.
+        /// </summary>
+        /// <param name="b">Binary data to inspect for known image file signatures.</param>
+        /// <returns>`true` if the bytes start with a recognized image file signature (PNG, JPEG, GIF, BMP, TIFF, ICO), `false` otherwise.</returns>
 
         private static bool IsLikelyImage(byte[] b)
         {
@@ -337,6 +377,12 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             return false;
         }
 
+        /// <summary>
+        /// Attempts to decode an Image from the provided byte array.
+        /// </summary>
+        /// <param name="bytes">Byte array containing image file data.</param>
+        /// <param name="image">The decoded Image if successful; otherwise <c>null</c>.</param>
+        /// <returns><c>true</c> if decoding succeeds and <paramref name="image"/> contains the decoded Image, <c>false</c> otherwise.</returns>
         private static bool TryDecodeImage(byte[] bytes, out Image? image)
         {
             try
@@ -352,6 +398,13 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             }
         }
 
+        /// <summary>
+        /// Creates a scaled thumbnail from an image stored in a byte array when the bytes decode to a valid image.
+        /// </summary>
+        /// <param name="bytes">The byte array containing the encoded image data.</param>
+        /// <param name="maxEdge">Maximum pixel length of the thumbnail's longest side.</param>
+        /// <param name="thumb">On success, receives the decoded thumbnail image; otherwise null.</param>
+        /// <returns>`true` if the bytes were decoded into an image and a thumbnail was produced; `false` otherwise.</returns>
         private static bool TryDecodeThumbnail(byte[] bytes, int maxEdge, out Image? thumb)
         {
             thumb = null;

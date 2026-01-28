@@ -23,7 +23,11 @@ namespace DatabaseQueryWorkbench.Theming
         /// <summary>
         /// Sets the active theme and notifies all subscribers.
         /// </summary>
-        /// <param name="themeType">The type of theme to activate.</param>
+        /// <summary>
+        /// Sets the application's active theme and notifies subscribers of the change.
+        /// </summary>
+        /// <param name="themeType">The ThemeType to activate.</param>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="themeType"/> is not a recognized ThemeType value.</exception>
         public static void SetTheme(ThemeType themeType)
         {
             ITheme newTheme = themeType switch
