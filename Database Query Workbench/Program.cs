@@ -1,3 +1,4 @@
+using DatabaseQueryWorkbench.Managers;
 using DatabaseQueryWorkbench.Theming;
 
 namespace DatabaseQueryWorkbench
@@ -20,6 +21,14 @@ namespace DatabaseQueryWorkbench
                 ? parsed
                 : ThemeType.Light;
             ThemeManager.SetTheme(themeType);
+
+            // Load query history and favorites
+            QueryHistoryManager.Instance.Load();
+            FavoritesManager.Instance.Load();
+
+            // Prune old history entries based on retention setting
+            int retentionDays = Properties.Settings.Default.HistoryRetentionDays;
+            QueryHistoryManager.Instance.PruneOldEntries(retentionDays);
 
             Application.Run(new FrmMain());
         }

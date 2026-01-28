@@ -96,6 +96,14 @@ namespace DatabaseQueryWorkbench.Theming
                     groupBox.BackColor = theme.FormBackground;
                     groupBox.ForeColor = theme.TextPrimary;
                     break;
+
+                case TabControl tabControl:
+                    tabControl.ApplyTabControlTheme(theme);
+                    break;
+
+                case SplitContainer splitContainer:
+                    splitContainer.ApplySplitContainerTheme(theme);
+                    break;
             }
         }
 
@@ -186,6 +194,58 @@ namespace DatabaseQueryWorkbench.Theming
             var pi = dgvType.GetProperty("DoubleBuffered",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             pi?.SetValue(dgv, setting, null);
+        }
+
+        /// <summary>
+        /// Applies the specified theme to a ListView control.
+        /// </summary>
+        /// <param name="listView">The ListView to theme.</param>
+        /// <param name="theme">The theme to apply.</param>
+        public static void ApplyListViewTheme(this ListView listView, ITheme theme)
+        {
+            if (listView == null || theme == null)
+                return;
+
+            listView.BackColor = theme.ControlBackground;
+            listView.ForeColor = theme.TextPrimary;
+
+            // Note: ListView doesn't have as much styling control as DataGridView
+            // We can only set basic colors
+        }
+
+        /// <summary>
+        /// Applies the specified theme to a TabControl.
+        /// </summary>
+        /// <param name="tabControl">The TabControl to theme.</param>
+        /// <param name="theme">The theme to apply.</param>
+        public static void ApplyTabControlTheme(this TabControl tabControl, ITheme theme)
+        {
+            if (tabControl == null || theme == null)
+                return;
+
+            tabControl.BackColor = theme.FormBackground;
+            tabControl.ForeColor = theme.TextPrimary;
+
+            foreach (TabPage tabPage in tabControl.TabPages)
+            {
+                tabPage.BackColor = theme.FormBackground;
+                tabPage.ForeColor = theme.TextPrimary;
+            }
+        }
+
+        /// <summary>
+        /// Applies the specified theme to a SplitContainer.
+        /// </summary>
+        /// <param name="splitContainer">The SplitContainer to theme.</param>
+        /// <param name="theme">The theme to apply.</param>
+        public static void ApplySplitContainerTheme(this SplitContainer splitContainer, ITheme theme)
+        {
+            if (splitContainer == null || theme == null)
+                return;
+
+            splitContainer.BackColor = theme.FormBackground;
+            splitContainer.Panel1.BackColor = theme.FormBackground;
+            splitContainer.Panel2.BackColor = theme.FormBackground;
         }
     }
 }
