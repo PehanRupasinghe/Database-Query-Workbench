@@ -1,5 +1,4 @@
-﻿
-namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
+﻿namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
 {
     partial class FrmOdbcQueryRunner
     {
@@ -14,9 +13,16 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                // Cancel any ongoing operations
+                _cts?.Cancel();
+                _cts?.Dispose();
+                
+                if (components != null)
+                {
+                    components.Dispose();
+                }
             }
             base.Dispose(disposing);
         }
@@ -34,6 +40,22 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmOdbcQueryRunner));
+            splitMain = new SplitContainer();
+            tabHistoryFavorites = new TabControl();
+            tabPageHistory = new TabPage();
+            lvHistory = new ListView();
+            colHistoryTimestamp = new ColumnHeader();
+            colHistoryQuery = new ColumnHeader();
+            colHistoryConnection = new ColumnHeader();
+            colHistoryTime = new ColumnHeader();
+            colHistoryStatus = new ColumnHeader();
+            tabPageFavorites = new TabPage();
+            lvFavorites = new ListView();
+            colFavoriteName = new ColumnHeader();
+            colFavoriteTags = new ColumnHeader();
+            colFavoriteCreated = new ColumnHeader();
+            colFavoriteLastUsed = new ColumnHeader();
+            btnTogglePanel = new Button();
             grpV1ExecutionLog = new GroupBox();
             pBLoadingODBCSQLQuery = new PictureBox();
             richTextODBCSQLQuery = new RichTextBox();
@@ -51,6 +73,13 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             label1 = new Label();
             txtTimeoutSec = new NumericUpDown();
             label2 = new Label();
+            ((System.ComponentModel.ISupportInitialize)splitMain).BeginInit();
+            splitMain.Panel1.SuspendLayout();
+            splitMain.Panel2.SuspendLayout();
+            splitMain.SuspendLayout();
+            tabHistoryFavorites.SuspendLayout();
+            tabPageHistory.SuspendLayout();
+            tabPageFavorites.SuspendLayout();
             grpV1ExecutionLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pBLoadingODBCSQLQuery).BeginInit();
             groupBox1.SuspendLayout();
@@ -61,6 +90,140 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             ((System.ComponentModel.ISupportInitialize)txtTimeoutSec).BeginInit();
             SuspendLayout();
             // 
+            // splitMain
+            // 
+            splitMain.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            splitMain.Location = new Point(12, 39);
+            splitMain.Name = "splitMain";
+            splitMain.Panel1.Controls.Add(tabHistoryFavorites);
+            splitMain.Panel2.Controls.Add(grpV1ExecutionLog);
+            splitMain.Panel2.Controls.Add(groupBox1);
+            splitMain.Panel2.Controls.Add(gbV1P2RecordList);
+            splitMain.Size = new Size(1000, 674);
+            splitMain.SplitterDistance = 350;
+            splitMain.TabIndex = 743;
+            splitMain.Panel1MinSize = 200;
+            // 
+            // tabHistoryFavorites
+            // 
+            tabHistoryFavorites.Controls.Add(tabPageHistory);
+            tabHistoryFavorites.Controls.Add(tabPageFavorites);
+            tabHistoryFavorites.Dock = DockStyle.Fill;
+            tabHistoryFavorites.Location = new Point(0, 0);
+            tabHistoryFavorites.Name = "tabHistoryFavorites";
+            tabHistoryFavorites.SelectedIndex = 0;
+            tabHistoryFavorites.Size = new Size(350, 674);
+            tabHistoryFavorites.TabIndex = 0;
+            // 
+            // tabPageHistory
+            // 
+            tabPageHistory.Controls.Add(lvHistory);
+            tabPageHistory.Location = new Point(4, 22);
+            tabPageHistory.Name = "tabPageHistory";
+            tabPageHistory.Padding = new Padding(3);
+            tabPageHistory.Size = new Size(342, 648);
+            tabPageHistory.TabIndex = 0;
+            tabPageHistory.Text = "History";
+            tabPageHistory.UseVisualStyleBackColor = true;
+            // 
+            // lvHistory
+            // 
+            lvHistory.Columns.AddRange(new ColumnHeader[] { colHistoryTimestamp, colHistoryQuery, colHistoryConnection, colHistoryTime, colHistoryStatus });
+            lvHistory.Dock = DockStyle.Fill;
+            lvHistory.FullRowSelect = true;
+            lvHistory.GridLines = true;
+            lvHistory.Location = new Point(3, 3);
+            lvHistory.Name = "lvHistory";
+            lvHistory.Size = new Size(336, 642);
+            lvHistory.TabIndex = 0;
+            lvHistory.UseCompatibleStateImageBehavior = false;
+            lvHistory.View = View.Details;
+            // 
+            // colHistoryTimestamp
+            // 
+            colHistoryTimestamp.Text = "Timestamp";
+            colHistoryTimestamp.Width = 150;
+            // 
+            // colHistoryQuery
+            // 
+            colHistoryQuery.Text = "Query";
+            colHistoryQuery.Width = 300;
+            // 
+            // colHistoryConnection
+            // 
+            colHistoryConnection.Text = "Connection";
+            colHistoryConnection.Width = 200;
+            // 
+            // colHistoryTime
+            // 
+            colHistoryTime.Text = "Time (ms)";
+            colHistoryTime.Width = 80;
+            // 
+            // colHistoryStatus
+            // 
+            colHistoryStatus.Text = "Status";
+            colHistoryStatus.Width = 80;
+            // 
+            // tabPageFavorites
+            // 
+            tabPageFavorites.Controls.Add(lvFavorites);
+            tabPageFavorites.Location = new Point(4, 22);
+            tabPageFavorites.Name = "tabPageFavorites";
+            tabPageFavorites.Padding = new Padding(3);
+            tabPageFavorites.Size = new Size(342, 648);
+            tabPageFavorites.TabIndex = 1;
+            tabPageFavorites.Text = "Favorites";
+            tabPageFavorites.UseVisualStyleBackColor = true;
+            // 
+            // lvFavorites
+            // 
+            lvFavorites.Columns.AddRange(new ColumnHeader[] { colFavoriteName, colFavoriteTags, colFavoriteCreated, colFavoriteLastUsed });
+            lvFavorites.Dock = DockStyle.Fill;
+            lvFavorites.FullRowSelect = true;
+            lvFavorites.GridLines = true;
+            lvFavorites.Location = new Point(3, 3);
+            lvFavorites.Name = "lvFavorites";
+            lvFavorites.Size = new Size(336, 642);
+            lvFavorites.TabIndex = 0;
+            lvFavorites.UseCompatibleStateImageBehavior = false;
+            lvFavorites.View = View.Details;
+            // 
+            // colFavoriteName
+            // 
+            colFavoriteName.Text = "Name";
+            colFavoriteName.Width = 200;
+            // 
+            // colFavoriteTags
+            // 
+            colFavoriteTags.Text = "Tags";
+            colFavoriteTags.Width = 150;
+            // 
+            // colFavoriteCreated
+            // 
+            colFavoriteCreated.Text = "Created";
+            colFavoriteCreated.Width = 120;
+            // 
+            // colFavoriteLastUsed
+            // 
+            colFavoriteLastUsed.Text = "Last Used";
+            colFavoriteLastUsed.Width = 120;
+            // 
+            // btnTogglePanel
+            // 
+            btnTogglePanel.BackColor = Color.FromArgb(31, 118, 189);
+            btnTogglePanel.Cursor = Cursors.Hand;
+            btnTogglePanel.FlatAppearance.BorderSize = 0;
+            btnTogglePanel.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 66, 91);
+            btnTogglePanel.FlatStyle = FlatStyle.Flat;
+            btnTogglePanel.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnTogglePanel.ForeColor = Color.White;
+            btnTogglePanel.Location = new Point(12, 8);
+            btnTogglePanel.Name = "btnTogglePanel";
+            btnTogglePanel.Size = new Size(120, 25);
+            btnTogglePanel.TabIndex = 744;
+            btnTogglePanel.Text = "Toggle History (Ctrl+H)";
+            btnTogglePanel.UseVisualStyleBackColor = false;
+            // 
             // grpV1ExecutionLog
             // 
             grpV1ExecutionLog.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -69,11 +232,11 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             grpV1ExecutionLog.Controls.Add(richTextODBCSQLQuery);
             grpV1ExecutionLog.FlatStyle = FlatStyle.Flat;
             grpV1ExecutionLog.ForeColor = Color.Black;
-            grpV1ExecutionLog.Location = new Point(12, 39);
+            grpV1ExecutionLog.Location = new Point(3, 0);
             grpV1ExecutionLog.Margin = new Padding(3, 2, 3, 2);
             grpV1ExecutionLog.Name = "grpV1ExecutionLog";
             grpV1ExecutionLog.Padding = new Padding(3, 2, 3, 2);
-            grpV1ExecutionLog.Size = new Size(490, 396);
+            grpV1ExecutionLog.Size = new Size(640, 250);
             grpV1ExecutionLog.TabIndex = 702;
             grpV1ExecutionLog.TabStop = false;
             grpV1ExecutionLog.Text = "ODBC SQL query";
@@ -86,7 +249,7 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             pBLoadingODBCSQLQuery.Image = Properties.Resources.Bounce_Bar_Preloader_48x48;
             pBLoadingODBCSQLQuery.Location = new Point(3, 17);
             pBLoadingODBCSQLQuery.Name = "pBLoadingODBCSQLQuery";
-            pBLoadingODBCSQLQuery.Size = new Size(484, 377);
+            pBLoadingODBCSQLQuery.Size = new Size(634, 213);
             pBLoadingODBCSQLQuery.SizeMode = PictureBoxSizeMode.CenterImage;
             pBLoadingODBCSQLQuery.TabIndex = 719;
             pBLoadingODBCSQLQuery.TabStop = false;
@@ -96,23 +259,23 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             richTextODBCSQLQuery.Dock = DockStyle.Fill;
             richTextODBCSQLQuery.Location = new Point(3, 17);
             richTextODBCSQLQuery.Name = "richTextODBCSQLQuery";
-            richTextODBCSQLQuery.Size = new Size(484, 377);
+            richTextODBCSQLQuery.Size = new Size(634, 213);
             richTextODBCSQLQuery.TabIndex = 1;
             richTextODBCSQLQuery.Text = "";
             // 
             // groupBox1
             // 
-            groupBox1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            groupBox1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             groupBox1.BackColor = Color.Transparent;
             groupBox1.Controls.Add(pBLoadingExecutionLog);
             groupBox1.Controls.Add(txtExecutionLog);
             groupBox1.FlatStyle = FlatStyle.Flat;
             groupBox1.ForeColor = Color.Black;
-            groupBox1.Location = new Point(505, 39);
+            groupBox1.Location = new Point(3, 255);
             groupBox1.Margin = new Padding(3, 2, 3, 2);
             groupBox1.Name = "groupBox1";
             groupBox1.Padding = new Padding(3, 2, 3, 2);
-            groupBox1.Size = new Size(507, 398);
+            groupBox1.Size = new Size(640, 150);
             groupBox1.TabIndex = 703;
             groupBox1.TabStop = false;
             groupBox1.Text = "Execution Log";
@@ -125,7 +288,7 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             pBLoadingExecutionLog.Image = Properties.Resources.Bounce_Bar_Preloader_48x48;
             pBLoadingExecutionLog.Location = new Point(3, 17);
             pBLoadingExecutionLog.Name = "pBLoadingExecutionLog";
-            pBLoadingExecutionLog.Size = new Size(501, 379);
+            pBLoadingExecutionLog.Size = new Size(634, 130);
             pBLoadingExecutionLog.SizeMode = PictureBoxSizeMode.CenterImage;
             pBLoadingExecutionLog.TabIndex = 719;
             pBLoadingExecutionLog.TabStop = false;
@@ -142,7 +305,7 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             txtExecutionLog.Name = "txtExecutionLog";
             txtExecutionLog.ReadOnly = true;
             txtExecutionLog.ScrollBars = RichTextBoxScrollBars.Vertical;
-            txtExecutionLog.Size = new Size(493, 373);
+            txtExecutionLog.Size = new Size(623, 127);
             txtExecutionLog.TabIndex = 307;
             txtExecutionLog.Text = "";
             // 
@@ -154,12 +317,13 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             gbV1P2RecordList.Controls.Add(lblV1P2Records);
             gbV1P2RecordList.Controls.Add(dgvV1P2RecordList);
             gbV1P2RecordList.FlatStyle = FlatStyle.Flat;
-            gbV1P2RecordList.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             gbV1P2RecordList.ForeColor = Color.Black;
-            gbV1P2RecordList.Location = new Point(12, 442);
+            gbV1P2RecordList.Location = new Point(3, 410);
+            gbV1P2RecordList.Margin = new Padding(3, 2, 3, 2);
             gbV1P2RecordList.Name = "gbV1P2RecordList";
-            gbV1P2RecordList.Size = new Size(1000, 271);
-            gbV1P2RecordList.TabIndex = 709;
+            gbV1P2RecordList.Padding = new Padding(3, 2, 3, 2);
+            gbV1P2RecordList.Size = new Size(640, 264);
+            gbV1P2RecordList.TabIndex = 701;
             gbV1P2RecordList.TabStop = false;
             gbV1P2RecordList.Text = "Record List";
             // 
@@ -230,7 +394,7 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             dgvV1P2RecordList.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             dataGridViewCellStyle4.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dgvV1P2RecordList.RowsDefaultCellStyle = dataGridViewCellStyle4;
-            dgvV1P2RecordList.Size = new Size(987, 227);
+            dgvV1P2RecordList.Size = new Size(627, 222);
             dgvV1P2RecordList.TabIndex = 309;
             dgvV1P2RecordList.TabStop = false;
             // 
@@ -335,22 +499,28 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             ClientSize = new Size(1024, 725);
+            Controls.Add(btnTogglePanel);
+            Controls.Add(splitMain);
             Controls.Add(label2);
             Controls.Add(txtTimeoutSec);
             Controls.Add(label1);
             Controls.Add(txtConnectionString);
             Controls.Add(btnV1Execute);
-            Controls.Add(gbV1P2RecordList);
             Controls.Add(btnV1ClearLog);
             Controls.Add(btnV1Cancel);
-            Controls.Add(groupBox1);
-            Controls.Add(grpV1ExecutionLog);
             Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             ForeColor = Color.Black;
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmOdbcQueryRunner";
             Text = "Database Query Workbench";
             Load += FrmOdbcQueryRunner_Load;
+            splitMain.Panel1.ResumeLayout(false);
+            splitMain.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
+            splitMain.ResumeLayout(false);
+            tabHistoryFavorites.ResumeLayout(false);
+            tabPageHistory.ResumeLayout(false);
+            tabPageFavorites.ResumeLayout(false);
             grpV1ExecutionLog.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)pBLoadingODBCSQLQuery).EndInit();
             groupBox1.ResumeLayout(false);
@@ -366,17 +536,33 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
 
         #endregion
 
-        private System.Windows.Forms.GroupBox grpV1ExecutionLog;
-        private System.Windows.Forms.GroupBox groupBox1;
-        public System.Windows.Forms.PictureBox pBLoadingExecutionLog;
-        private System.Windows.Forms.RichTextBox txtExecutionLog;
-        private System.Windows.Forms.GroupBox gbV1P2RecordList;
-        private System.Windows.Forms.Label lblV1P2Records;
-        private System.Windows.Forms.DataGridView dgvV1P2RecordList;
-        private System.Windows.Forms.Button btnV1ClearLog;
-        private System.Windows.Forms.Button btnV1Cancel;
-        public System.Windows.Forms.PictureBox pBLoadingRecordList;
-        private System.Windows.Forms.Button btnV1Execute;
+        private SplitContainer splitMain;
+        private TabControl tabHistoryFavorites;
+        private TabPage tabPageHistory;
+        private ListView lvHistory;
+        private ColumnHeader colHistoryTimestamp;
+        private ColumnHeader colHistoryQuery;
+        private ColumnHeader colHistoryConnection;
+        private ColumnHeader colHistoryTime;
+        private ColumnHeader colHistoryStatus;
+        private TabPage tabPageFavorites;
+        private ListView lvFavorites;
+        private ColumnHeader colFavoriteName;
+        private ColumnHeader colFavoriteTags;
+        private ColumnHeader colFavoriteCreated;
+        private ColumnHeader colFavoriteLastUsed;
+        private Button btnTogglePanel;
+        private GroupBox grpV1ExecutionLog;
+        private GroupBox groupBox1;
+        public PictureBox pBLoadingExecutionLog;
+        private RichTextBox txtExecutionLog;
+        private GroupBox gbV1P2RecordList;
+        private Label lblV1P2Records;
+        private DataGridView dgvV1P2RecordList;
+        private Button btnV1ClearLog;
+        private Button btnV1Cancel;
+        public PictureBox pBLoadingRecordList;
+        private Button btnV1Execute;
         private RichTextBox richTextODBCSQLQuery;
         public PictureBox pBLoadingODBCSQLQuery;
         private TextBox txtConnectionString;
