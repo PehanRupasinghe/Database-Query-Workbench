@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using DatabaseQueryWorkbench.Theming;
 
 namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
 {
@@ -15,6 +16,9 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
         public FrmOdbcQueryRunner()
         {
             InitializeComponent();
+
+            // Subscribe to theme changes
+            ThemeManager.ThemeChanged += OnThemeChanged;
 
             // Optional hotkeys
             KeyPreview = true;
@@ -35,6 +39,15 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             // Sample query (remove if not needed)
             if (string.IsNullOrWhiteSpace(richTextODBCSQLQuery.Text))
                 richTextODBCSQLQuery.Text = "SELECT 1 AS One;";
+
+            // Apply current theme on form load
+            this.ApplyTheme(ThemeManager.CurrentTheme);
+        }
+
+        private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
+        {
+            // Update theme when it changes
+            this.ApplyTheme(e.NewTheme);
         }
 
         private async void btnV1Execute_Click(object sender, EventArgs e)
@@ -203,165 +216,162 @@ namespace DatabaseQueryWorkbench.Features.EBBSFilesUpload
             txtExecutionLog.SelectionColor = txtExecutionLog.ForeColor;
         }
 
+        // --- Add to your form class ---
+        private bool _gridEventsWired;
 
-// --- Add to your form class ---
-private bool _gridEventsWired;
-
-    private void BindResult(DataTable dt)
-    {
-        dgvV1P2RecordList.AutoGenerateColumns = false;
-        dgvV1P2RecordList.Columns.Clear();
-
-        foreach (DataColumn dc in dt.Columns)
+        private void BindResult(DataTable dt)
         {
-            DataGridViewColumn col;
+            dgvV1P2RecordList.AutoGenerateColumns = false;
+            dgvV1P2RecordList.Columns.Clear();
 
-            if (dc.DataType == typeof(byte[]))
+            foreach (DataColumn dc in dt.Columns)
             {
-                // We’ll convert byte[] -> Image at runtime (only if valid)
-                col = new DataGridViewImageColumn
+                DataGridViewColumn col;
+
+                if (dc.DataType == typeof(byte[]))
                 {
-                    HeaderText = dc.ColumnName,
-                    DataPropertyName = dc.ColumnName,   // still bind to the byte[]
-                    ImageLayout = DataGridViewImageCellLayout.Zoom
-                };
-            }
-            else
-            {
-                col = new DataGridViewTextBoxColumn
-                {
-                    HeaderText = dc.ColumnName,
-                    DataPropertyName = dc.ColumnName
-                };
-            }
-
-            col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dgvV1P2RecordList.Columns.Add(col);
-        }
-
-        dgvV1P2RecordList.DataSource = dt;
-        lblV1P2Records.Text = $"{dt.Rows.Count:n0} : Records";
-
-        if (!_gridEventsWired)
-        {
-            _gridEventsWired = true;
-
-            // Suppress the default popup
-            dgvV1P2RecordList.DataError += (s, e) => { e.ThrowException = false; };
-
-            // Convert byte[] to preview image OR fallback text
-            dgvV1P2RecordList.CellFormatting += (s, e) =>
-            {
-                if (e.Value is byte[] bytes)
-                {
-                    if (bytes.Length == 0)
+                    // We’ll convert byte[] -> Image at runtime (only if valid)
+                    col = new DataGridViewImageColumn
                     {
-                        // empty blob
-                        e.Value = "(empty)";
-                        e.FormattingApplied = true;
-                        return;
-                    }
-
-                    // Try fast header check; only then attempt decode
-                    if (IsLikelyImage(bytes) && TryDecodeThumbnail(bytes, 256, out var thumb))
-                    {
-                        e.Value = thumb;            // Image shown in ImageColumn
-                        e.FormattingApplied = true;
-                    }
-                    else
-                    {
-                        // Not an image → show size text.
-                        // If this is an ImageColumn, swap to text by painting cell value as string.
-                        // Easiest approach: just set formatted value to size string; grid will render the string.
-                        e.Value = $"{bytes.Length:n0} bytes";
-                        e.FormattingApplied = true;
-                    }
+                        HeaderText = dc.ColumnName,
+                        DataPropertyName = dc.ColumnName,   // still bind to the byte[]
+                        ImageLayout = DataGridViewImageCellLayout.Zoom
+                    };
                 }
-            };
-
-            // Optional: double-click image to view full size
-            dgvV1P2RecordList.CellDoubleClick += (s, e) =>
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
-                if (dgvV1P2RecordList.Rows[e.RowIndex].DataBoundItem is DataRowView drv)
+                else
                 {
-                    var dc = drv.Row.Table.Columns[e.ColumnIndex];
-                    if (dc.DataType == typeof(byte[]) && drv.Row[e.ColumnIndex] is byte[] blob && blob.Length > 0)
+                    col = new DataGridViewTextBoxColumn
                     {
-                        if (TryDecodeImage(blob, out var img))
+                        HeaderText = dc.ColumnName,
+                        DataPropertyName = dc.ColumnName
+                    };
+                }
+
+                col.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                dgvV1P2RecordList.Columns.Add(col);
+            }
+
+            dgvV1P2RecordList.DataSource = dt;
+            lblV1P2Records.Text = $"{dt.Rows.Count:n0} : Records";
+
+            if (!_gridEventsWired)
+            {
+                _gridEventsWired = true;
+
+                // Suppress the default popup
+                dgvV1P2RecordList.DataError += (s, e) => { e.ThrowException = false; };
+
+                // Convert byte[] to preview image OR fallback text
+                dgvV1P2RecordList.CellFormatting += (s, e) =>
+                {
+                    if (e.Value is byte[] bytes)
+                    {
+                        if (bytes.Length == 0)
                         {
-                            using (img)
-                            using (var viewer = new Form { Text = dc.ColumnName, Width = 900, Height = 700, StartPosition = FormStartPosition.CenterParent })
+                            // empty blob
+                            e.Value = "(empty)";
+                            e.FormattingApplied = true;
+                            return;
+                        }
+
+                        // Try fast header check; only then attempt decode
+                        if (IsLikelyImage(bytes) && TryDecodeThumbnail(bytes, 256, out var thumb))
+                        {
+                            e.Value = thumb;            // Image shown in ImageColumn
+                            e.FormattingApplied = true;
+                        }
+                        else
+                        {
+                            // Not an image → show size text.
+                            // If this is an ImageColumn, swap to text by painting cell value as string.
+                            // Easiest approach: just set formatted value to size string; grid will render the string.
+                            e.Value = $"{bytes.Length:n0} bytes";
+                            e.FormattingApplied = true;
+                        }
+                    }
+                };
+
+                // Optional: double-click image to view full size
+                dgvV1P2RecordList.CellDoubleClick += (s, e) =>
+                {
+                    if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                    if (dgvV1P2RecordList.Rows[e.RowIndex].DataBoundItem is DataRowView drv)
+                    {
+                        var dc = drv.Row.Table.Columns[e.ColumnIndex];
+                        if (dc.DataType == typeof(byte[]) && drv.Row[e.ColumnIndex] is byte[] blob && blob.Length > 0)
+                        {
+                            if (TryDecodeImage(blob, out var img))
                             {
-                                var pb = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Image = (Image)img.Clone() };
-                                viewer.Controls.Add(pb);
-                                viewer.ShowDialog(this);
+                                using (img)
+                                using (var viewer = new Form { Text = dc.ColumnName, Width = 900, Height = 700, StartPosition = FormStartPosition.CenterParent })
+                                {
+                                    var pb = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Image = (Image)img.Clone() };
+                                    viewer.Controls.Add(pb);
+                                    viewer.ShowDialog(this);
+                                }
                             }
                         }
                     }
-                }
-            };
+                };
+            }
         }
-    }
 
-    // ---- Helpers: image sniff & safe decode ----
+        // ---- Helpers: image sniff & safe decode ----
 
-    private static bool IsLikelyImage(byte[] b)
-    {
-        // PNG 89 50 4E 47
-        if (b.Length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return true;
-        // JPEG FF D8
-        if (b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8) return true;
-        // GIF 47 49 46
-        if (b.Length > 3 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46) return true;
-        // BMP 42 4D
-        if (b.Length > 2 && b[0] == 0x42 && b[1] == 0x4D) return true;
-        // TIFF (II*\0 or MM\0*)
-        if (b.Length > 4 && ((b[0] == 0x49 && b[1] == 0x49 && b[2] == 0x2A && b[3] == 0x00) ||
-                             (b[0] == 0x4D && b[1] == 0x4D && b[2] == 0x00 && b[3] == 0x2A))) return true;
-        // ICO 00 00 01 00
-        if (b.Length > 4 && b[0] == 0x00 && b[1] == 0x00 && b[2] == 0x01 && b[3] == 0x00) return true;
-
-        return false;
-    }
-
-    private static bool TryDecodeImage(byte[] bytes, out Image? image)
-    {
-        try
+        private static bool IsLikelyImage(byte[] b)
         {
-            using var ms = new MemoryStream(bytes, writable: false);
-            image = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
-            return true;
-        }
-        catch
-        {
-            image = null;
+            // PNG 89 50 4E 47
+            if (b.Length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return true;
+            // JPEG FF D8
+            if (b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8) return true;
+            // GIF 47 49 46
+            if (b.Length > 3 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46) return true;
+            // BMP 42 4D
+            if (b.Length > 2 && b[0] == 0x42 && b[1] == 0x4D) return true;
+            // TIFF (II*\0 or MM\0*)
+            if (b.Length > 4 && ((b[0] == 0x49 && b[1] == 0x49 && b[2] == 0x2A && b[3] == 0x00) ||
+                                 (b[0] == 0x4D && b[1] == 0x4D && b[2] == 0x00 && b[3] == 0x2A))) return true;
+            // ICO 00 00 01 00
+            if (b.Length > 4 && b[0] == 0x00 && b[1] == 0x00 && b[2] == 0x01 && b[3] == 0x00) return true;
+
             return false;
         }
-    }
 
-    private static bool TryDecodeThumbnail(byte[] bytes, int maxEdge, out Image? thumb)
-    {
-        thumb = null;
-        if (!TryDecodeImage(bytes, out var img) || img == null) return false;
-
-        using (img)
+        private static bool TryDecodeImage(byte[] bytes, out Image? image)
         {
-            // Scale down proportionally
-            var ratio = Math.Max(img.Width, img.Height) / (double)maxEdge;
-            var w = ratio > 1 ? (int)Math.Round(img.Width / ratio) : img.Width;
-            var h = ratio > 1 ? (int)Math.Round(img.Height / ratio) : img.Height;
+            try
+            {
+                using var ms = new MemoryStream(bytes, writable: false);
+                image = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
+                return true;
+            }
+            catch
+            {
+                image = null;
+                return false;
+            }
+        }
 
-            var bmp = new Bitmap(w, h);
-            using var g = Graphics.FromImage(bmp);
-            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            g.Clear(Color.Transparent);
-            g.DrawImage(img, new Rectangle(0, 0, w, h));
-            thumb = bmp;
-            return true;
+        private static bool TryDecodeThumbnail(byte[] bytes, int maxEdge, out Image? thumb)
+        {
+            thumb = null;
+            if (!TryDecodeImage(bytes, out var img) || img == null) return false;
+
+            using (img)
+            {
+                // Scale down proportionally
+                var ratio = Math.Max(img.Width, img.Height) / (double)maxEdge;
+                var w = ratio > 1 ? (int)Math.Round(img.Width / ratio) : img.Width;
+                var h = ratio > 1 ? (int)Math.Round(img.Height / ratio) : img.Height;
+
+                var bmp = new Bitmap(w, h);
+                using var g = Graphics.FromImage(bmp);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.Clear(Color.Transparent);
+                g.DrawImage(img, new Rectangle(0, 0, w, h));
+                thumb = bmp;
+                return true;
+            }
         }
     }
-
-
-}
 }
